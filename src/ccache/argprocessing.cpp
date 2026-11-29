@@ -1793,16 +1793,16 @@ process_arg(const Context& ctx,
 // one list after all other options, so an option's separate value is the next
 // /clang:<arg>. Process them last as clang options and prefix everything added
 // to the command lines with "-clang:".
-std::optional<Statistic>
+Statistic
 process_clang_cl_forwarded_args(Context& ctx,
                                 ArgsInfo& args_info,
                                 ArgumentProcessingState& state)
 {
   util::Args args = state.clang_cl_forwarded_args;
-  std::optional<Statistic> error;
+  auto error = Statistic::none;
   ctx.config.set_compiler_type(CompilerType::clang);
   state.arg_prefix = "-clang:";
-  for (size_t i = 0; i < args.size() && !error; ++i) {
+  for (size_t i = 0; i < args.size() && error == Statistic::none; ++i) {
     const auto statistic =
       process_option_arg(ctx, args_info, ctx.config, args, i, state);
     if (!statistic) {
@@ -1814,8 +1814,8 @@ process_clang_cl_forwarded_args(Context& ctx,
       } else {
         state.add_common_arg(args[i]);
       }
-    } else if (*statistic != Statistic::none) {
-      error = statistic;
+    } else {
+      error = *statistic;
     }
   }
   state.arg_prefix = {};
@@ -1877,7 +1877,11 @@ process_args(Context& ctx)
   }
 
   if (!argument_error && !state.clang_cl_forwarded_args.empty()) {
-    argument_error = process_clang_cl_forwarded_args(ctx, args_info, state);
+    const auto statistic =
+      process_clang_cl_forwarded_args(ctx, args_info, state);
+    if (statistic != Statistic::none) {
+      argument_error = statistic;
+    }
   }
 
   std::reverse(args_info.debug_prefix_maps.begin(),
