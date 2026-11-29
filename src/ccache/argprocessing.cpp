@@ -98,7 +98,8 @@ public:
 
   // <arg> of clang-cl /clang:<arg> options in command line order.
   util::Args clang_cl_forwarded_args;
-  // Prepended to every argument the add_*_arg methods add.
+  // Set to "-clang:" only while clang_cl_forwarded_args are processed. The
+  // add_*_arg methods prepend it to the arguments they add.
   std::string_view arg_prefix;
 
   std::string explicit_language;             // As specified with -x.
