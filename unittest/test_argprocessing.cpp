@@ -1625,12 +1625,14 @@ TEST_CASE("-clang: options are processed after all other options")
 
   SUBCASE("Value that isn't a file")
   {
+    // -working-directory is an option ccache doesn't know, so its value isn't
+    // consumed together with it.
     ctx.orig_args = Args::from_string(
-      "clang-cl /clang:-target /clang:x86_64-pc-windows-msvc -c foo.c");
+      "clang-cl /clang:-working-directory /clang:sub -c foo.c");
     const auto result = process_args(ctx);
     REQUIRE(result);
     CHECK(result->preprocessor_args.to_string()
-          == "clang-cl -clang:-target -clang:x86_64-pc-windows-msvc");
+          == "clang-cl -clang:-working-directory -clang:sub");
   }
 
   SUBCASE("Input charset")
